@@ -1,0 +1,373 @@
+<DOCTYPE html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Flip Kids</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&amp;family=Bubblegum+Sans&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Fredoka', sans-serif; }
+    .perspective-1000 { perspective: 1000px; }
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: scale(0.95) translateY(15px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .page-enter { animation: pageFadeIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    @keyframes bounceCustom {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    .bounce-slow { animation: bounceCustom 2s ease-in-out infinite; }
+    .bounce-slow2 { animation: bounceCustom 3s ease-in-out infinite; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ <script src="/_sdk/telemetry_sdk.js"></script></head>
+ <body class="h-full m-0 p-0 overflow-hidden">
+  <div id="app" class="h-full w-full"></div>
+  <script>
+// Data
+const CATEGORIES = {
+  Animals: [
+    { word: 'DOG', img: 'https://images.unsplash.com/photo-1517849845537-4d257902454a?w=400&h=400&fit=crop' },
+    { word: 'CAT', img: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&h=400&fit=crop' },
+    { word: 'BIRD', img: 'https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=400&h=400&fit=crop' },
+    { word: 'FISH', img: 'https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?w=400&h=400&fit=crop' },
+    { word: 'COW', img: 'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=400&h=400&fit=crop' },
+    { word: 'PIG', img: 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=400&h=400&fit=crop' }
+  ],
+  Fruits: [
+    { word: 'APPLE', img: 'https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=400&h=400&fit=crop' },
+    { word: 'BANANA', img: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400&h=400&fit=crop' },
+    { word: 'ORANGE', img: 'https://images.unsplash.com/photo-1557800636-894a64c1696f?w=400&h=400&fit=crop' },
+    { word: 'GRAPE', img: 'https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=400&h=400&fit=crop' },
+    { word: 'MANGO', img: 'https://images.unsplash.com/photo-1553279768-865429fa0078?w=400&h=400&fit=crop' },
+    { word: 'STRAWBERRY', img: 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=400&h=400&fit=crop' }
+  ],
+  Vegetables: [
+    { word: 'CARROT', img: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400&h=400&fit=crop' },
+    { word: 'TOMATO', img: 'https://images.unsplash.com/photo-1546470427-0d4db154ceb8?w=400&h=400&fit=crop' },
+    { word: 'POTATO', img: 'https://images.unsplash.com/photo-1518977676601-b53f82ber630?w=400&h=400&fit=crop' },
+    { word: 'CORN', img: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=400&h=400&fit=crop' },
+    { word: 'BROCCOLI', img: 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=400&h=400&fit=crop' },
+    { word: 'MUSHROOM', img: 'https://images.unsplash.com/photo-1504545102780-26774c1bb073?w=400&h=400&fit=crop' }
+  ],
+  Stationery: [
+    { word: 'PENCIL', img: 'https://images.unsplash.com/photo-1585336261022-680e295ce3fe?w=400&h=400&fit=crop' },
+    { word: 'BOOK', img: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=400&fit=crop' },
+    { word: 'RULER', img: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=400&h=400&fit=crop' },
+    { word: 'ERASER', img: 'https://images.unsplash.com/photo-1560785496-3c9d27877182?w=400&h=400&fit=crop' },
+    { word: 'SCISSORS', img: 'https://images.unsplash.com/photo-1452860606245-08b6cbb2b1d0?w=400&h=400&fit=crop' },
+    { word: 'CRAYON', img: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=400&h=400&fit=crop' }
+  ],
+  'Body Parts': [
+    { word: 'EYE', img: 'https://images.unsplash.com/photo-1494869042583-f6c911f04b4c?w=400&h=400&fit=crop' },
+    { word: 'EAR', img: 'https://images.unsplash.com/photo-1511367461989-f85a21fda167?w=400&h=400&fit=crop' },
+    { word: 'NOSE', img: 'https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=400&h=400&fit=crop' },
+    { word: 'HAND', img: 'https://images.unsplash.com/photo-1577741314755-048d8525d31e?w=400&h=400&fit=crop' },
+    { word: 'FOOT', img: 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=400&h=400&fit=crop' },
+    { word: 'MOUTH', img: 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=400&h=400&fit=crop' }
+  ],
+  Colors: [
+    { word: 'RED', img: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=400&h=400&fit=crop' },
+    { word: 'BLUE', img: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=400&h=400&fit=crop' },
+    { word: 'YELLOW', img: 'https://images.unsplash.com/photo-1495542779398-9fec7dc068bd?w=400&h=400&fit=crop' },
+    { word: 'GREEN', img: 'https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=400&h=400&fit=crop' },
+    { word: 'ORANGE', img: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=400&h=400&fit=crop' },
+    { word: 'PINK', img: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=400&h=400&fit=crop' }
+  ]
+};
+
+// Audio
+let audioCtx;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playTone(freq, type, duration, vol = 0.1) {
+  const ctx = getAudioCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  gain.gain.setValueAtTime(vol, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(); osc.stop(ctx.currentTime + duration);
+}
+function playDing() { [500,700,900].forEach((f,i) => setTimeout(() => playTone(f,'sine',0.15,0.2), i*100)); }
+function playOops() { playTone(300,'sawtooth',0.2,0.05); setTimeout(() => playTone(250,'sawtooth',0.3,0.05),150); }
+function playCheer() { [400,500,600,800,1000].forEach((f,i) => setTimeout(() => playTone(f,'sine',0.2), i*100)); }
+function speakWord(word) {
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = 'en-US'; u.rate = 0.85; u.pitch = 1.2;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+// State
+let gameState = 'home';
+let currentCategory = null;
+let cards = [];
+let flippedIndices = [];
+let matchedPairs = [];
+let mistakes = 0;
+let timeElapsed = 0;
+let isPreviewing = false;
+let stars = 0;
+let timerInterval = null;
+let previewTimeout = null;
+
+const defaultConfig = {
+  game_title: 'MEMORY FLIP KIDS',
+  subtitle: 'Learning While Playing',
+  background_color: '#7dd3fc',
+  surface_color: '#ffffff',
+  text_color: '#1e3a5f',
+  primary_action_color: '#facc15',
+  secondary_action_color: '#3b82f6',
+  font_family: 'Fredoka',
+  font_size: 16
+};
+
+function getConfig() { return window.elementSdk ? window.elementSdk.config : defaultConfig; }
+
+function startGame(categoryName) {
+  const selectedData = CATEGORIES[categoryName];
+  let deck = [];
+  selectedData.forEach((item, index) => {
+    deck.push({ id: `${index}-img`, pairId: index, type: 'img', content: item.img, word: item.word });
+    deck.push({ id: `${index}-word`, pairId: index, type: 'word', content: item.word, word: item.word });
+  });
+  deck.sort(() => Math.random() - 0.5);
+  cards = deck;
+  currentCategory = categoryName;
+  flippedIndices = deck.map((_, i) => i);
+  matchedPairs = [];
+  mistakes = 0;
+  timeElapsed = 0;
+  isPreviewing = true;
+  gameState = 'playing';
+  render();
+  clearTimeout(previewTimeout);
+  clearInterval(timerInterval);
+  previewTimeout = setTimeout(() => {
+    flippedIndices = [];
+    isPreviewing = false;
+    render();
+    timerInterval = setInterval(() => { timeElapsed++; updateTimer(); }, 1000);
+  }, 3000);
+}
+
+function updateTimer() {
+  const el = document.getElementById('timer-display');
+  if (el) el.textContent = timeElapsed + 'd';
+}
+
+function handleCardClick(index) {
+  if (isPreviewing || flippedIndices.includes(index) || matchedPairs.includes(cards[index].pairId) || flippedIndices.length >= 2) return;
+  flippedIndices.push(index);
+  speakWord(cards[index].word);
+  renderCards();
+
+  if (flippedIndices.length === 2) {
+    const [idx1, idx2] = flippedIndices;
+    if (cards[idx1].pairId === cards[idx2].pairId) {
+      setTimeout(() => {
+        playDing();
+        matchedPairs.push(cards[idx1].pairId);
+        flippedIndices = [];
+        renderCards();
+        if (matchedPairs.length === cards.length / 2) handleVictory();
+      }, 500);
+    } else {
+      setTimeout(() => {
+        playOops();
+        mistakes++;
+        flippedIndices = [];
+        renderCards();
+        const me = document.getElementById('mistakes-display');
+        if (me) me.textContent = mistakes;
+      }, 1200);
+    }
+  }
+}
+
+function handleVictory() {
+  clearInterval(timerInterval);
+  playCheer();
+  stars = 1;
+  if (mistakes === 0 && timeElapsed < 45) stars = 3;
+  else if (mistakes <= 3) stars = 2;
+  setTimeout(() => { gameState = 'victory'; render(); }, 1000);
+}
+
+function render() {
+  const app = document.getElementById('app');
+  const cfg = getConfig();
+  const ff = cfg.font_family || defaultConfig.font_family;
+
+  if (gameState === 'home') {
+    app.innerHTML = `
+      <div class="relative h-full w-full overflow-hidden flex flex-col items-center justify-center page-enter" style="background: linear-gradient(to bottom, ${cfg.background_color}, #86efac); font-family: ${ff}, sans-serif;">
+        <div class="absolute inset-0 w-full h-full z-0 overflow-hidden pointer-events-none">
+          <div class="absolute inset-0 bg-gradient-to-b from-sky-200/50 to-green-200/50"></div>
+          <div class="absolute bottom-0 left-0 right-0 h-1/3 bg-gradient-to-t from-green-400/40 to-transparent"></div>
+        </div>
+        <div class="relative z-30 flex flex-col items-center justify-center w-full h-full px-4">
+          <div class="mb-4 text-center">
+            <h1 id="main-title" class="text-4xl md:text-5xl lg:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-yellow-400 to-blue-500 leading-tight tracking-wide" style="-webkit-text-stroke: 2px white; filter: drop-shadow(0px 6px 0px rgba(0,0,0,0.2)); font-size: ${cfg.font_size * 3}px;">
+              ${cfg.game_title}
+            </h1>
+          </div>
+          <div class="bg-amber-800 p-2 rounded-2xl border-b-8 border-amber-900 shadow-2xl mb-8 transform -rotate-2 pointer-events-none">
+            <div class="bg-amber-700 px-6 py-2 md:px-10 md:py-3 rounded-xl border-2 border-amber-900 border-dashed">
+              <span id="subtitle-text" class="font-extrabold text-xl md:text-2xl drop-shadow-md tracking-wider" style="color: ${cfg.surface_color}; font-size: ${cfg.font_size * 1.5}px;">${cfg.subtitle}</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-center z-40 mt-2">
+            <button id="play-btn" class="hover:brightness-110 text-amber-900 text-4xl md:text-6xl font-black px-16 md:px-24 py-5 md:py-7 rounded-full border-b-[12px] active:border-b-0 active:translate-y-[12px] transition-all shadow-2xl" style="background: ${cfg.primary_action_color}; border-color: #b45309;">
+              PLAY
+            </button>
+          </div>
+        </div>
+        <div class="absolute bottom-6 left-10 z-20 pointer-events-none">
+          <div class="text-7xl md:text-8xl drop-shadow-xl bounce-slow">🐰</div>
+        </div>
+        <div class="absolute bottom-6 right-10 z-20 pointer-events-none">
+          <div class="text-7xl md:text-8xl drop-shadow-xl bounce-slow2">🐻</div>
+        </div>
+      </div>`;
+    document.getElementById('play-btn').onclick = () => { gameState = 'categories'; render(); };
+  } else if (gameState === 'categories') {
+    const icons = { Animals:'🐾', Fruits:'🍎', Vegetables:'🥕', Stationery:'✏️', 'Body Parts':'👀', Colors:'🎨' };
+    app.innerHTML = `
+      <div class="relative h-full w-full overflow-auto flex flex-col items-center page-enter" style="background: linear-gradient(to bottom, ${cfg.background_color}, #86efac); font-family: ${ff}, sans-serif;">
+        <div class="relative z-10 flex flex-col items-center w-full max-w-xl p-4">
+          <h1 class="text-3xl md:text-5xl font-black mt-8 mb-6 tracking-wide text-center" style="color: ${cfg.surface_color}; -webkit-text-stroke: 2px ${cfg.secondary_action_color}; text-shadow: 0 4px 6px rgba(0,0,0,0.3);">PILIH CATEGORY</h1>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mb-6">
+            ${Object.keys(CATEGORIES).map(cat => `
+              <button data-cat="${cat}" class="cat-btn flex items-center justify-between p-4 rounded-full border-b-[6px] active:border-b-0 active:translate-y-[6px] shadow-lg transition-all hover:brightness-105" style="background: ${cfg.surface_color}; border-color: ${cfg.primary_action_color};">
+                <div class="flex items-center gap-3 ml-2">
+                  <span class="text-3xl">${icons[cat]||'🎮'}</span>
+                  <span class="text-lg md:text-xl font-black lowercase tracking-wide" style="color: ${cfg.secondary_action_color};">${cat}</span>
+                </div>
+                <span class="text-green-500 mr-2"><i data-lucide="play-circle" style="width:36px;height:36px;"></i></span>
+              </button>`).join('')}
+          </div>
+          <button id="back-btn" class="bg-white/90 text-red-500 font-black text-lg flex items-center gap-3 px-8 py-3 rounded-full shadow-lg border-b-4 border-red-200 active:border-b-0 active:translate-y-1 mb-6 hover:bg-white transition-all">
+            <span>⬅️</span> KEMBALI
+          </button>
+        </div>
+      </div>`;
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.onclick = () => startGame(btn.dataset.cat);
+    });
+    document.getElementById('back-btn').onclick = () => { gameState = 'home'; render(); };
+    lucide.createIcons();
+  } else if (gameState === 'playing') {
+    app.innerHTML = `
+      <div class="h-full flex flex-col p-3 sm:p-5 overflow-auto" style="background: ${cfg.background_color}; font-family: ${ff}, sans-serif;">
+        <div class="flex justify-between items-center mb-4 max-w-2xl mx-auto w-full">
+          <button id="exit-btn" class="p-2 rounded-xl shadow-sm font-bold flex items-center gap-2 transition-colors border-2 border-transparent hover:border-blue-200" style="background: ${cfg.surface_color}; color: ${cfg.secondary_action_color};">
+            <i data-lucide="home" style="width:20px;height:20px;"></i> <span class="hidden sm:inline">Keluar</span>
+          </button>
+          <h2 class="font-extrabold uppercase tracking-wide px-5 py-2 rounded-full shadow-sm border-2 text-lg ${isPreviewing ? 'text-red-500 animate-pulse border-red-200' : ''}" style="background: ${cfg.surface_color}; color: ${isPreviewing ? '#ef4444' : cfg.text_color}; border-color: ${isPreviewing ? '#fecaca' : cfg.background_color};">
+            ${isPreviewing ? '👀 HAFALKAN!' : currentCategory}
+          </h2>
+          <div class="px-3 py-2 rounded-xl border-2 border-red-200 shadow-sm flex items-center gap-2" style="background: ${cfg.surface_color};">
+            <span class="text-red-500 font-bold text-lg" id="mistakes-display">${mistakes}</span>
+          </div>
+        </div>
+        <div class="flex-1 flex items-center justify-center pb-4">
+          <div id="card-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3 max-w-2xl w-full"></div>
+        </div>
+      </div>`;
+    document.getElementById('exit-btn').onclick = () => { clearInterval(timerInterval); clearTimeout(previewTimeout); gameState = 'home'; render(); };
+    renderCards();
+    lucide.createIcons();
+  } else if (gameState === 'victory') {
+    app.innerHTML = `
+      <div class="h-full flex flex-col items-center justify-center p-6 overflow-auto" style="background: #f0fdf4; font-family: ${ff}, sans-serif;">
+        <div class="rounded-3xl shadow-2xl p-8 max-w-md w-full text-center border-4 border-green-400 relative overflow-hidden" style="background: ${cfg.surface_color};">
+          <div class="mb-4"><i data-lucide="trophy" style="width:80px;height:80px;color:#facc15;margin:0 auto;" class="animate-bounce"></i></div>
+          <h1 class="text-3xl font-extrabold text-green-600 mb-4">Luar Biasa!</h1>
+          <div class="flex justify-center gap-2 mb-6">
+            ${[1,2,3].map(s => `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="${s<=stars?'#facc15':'#e5e7eb'}" stroke="${s<=stars?'#facc15':'#e5e7eb'}" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`).join('')}
+          </div>
+          <div class="bg-blue-100 rounded-xl p-4 mb-6 border-2 border-blue-200">
+            <p class="text-lg text-blue-800 font-bold">Waktu: ${timeElapsed}d | Kesalahan: ${mistakes}</p>
+          </div>
+          <button id="replay-btn" class="w-full p-4 rounded-2xl font-bold text-xl transition-all shadow-md mb-3 border-b-4 border-green-600 active:border-b-0 active:translate-y-1 text-white" style="background: #4ade80;">Main Lagi</button>
+          <button id="home-btn" class="w-full p-4 rounded-2xl font-bold text-xl transition-all shadow-md border-b-4 border-blue-600 active:border-b-0 active:translate-y-1 text-white" style="background: ${cfg.secondary_action_color};">Kembali ke Awal</button>
+        </div>
+      </div>`;
+    document.getElementById('replay-btn').onclick = () => startGame(currentCategory);
+    document.getElementById('home-btn').onclick = () => { gameState = 'home'; render(); };
+    lucide.createIcons();
+  }
+}
+
+function renderCards() {
+  const grid = document.getElementById('card-grid');
+  if (!grid) return;
+  const cfg = getConfig();
+  grid.innerHTML = cards.map((card, index) => {
+    const isFlipped = flippedIndices.includes(index) || matchedPairs.includes(card.pairId);
+    const isMatched = matchedPairs.includes(card.pairId);
+    let fontSize = 'text-xl sm:text-2xl';
+    if (['Fruits','Body Parts','Stationery'].includes(currentCategory)) fontSize = 'text-sm sm:text-base';
+    else if (['Vegetables','Colors'].includes(currentCategory)) fontSize = 'text-base sm:text-lg';
+
+    return `<div class="aspect-[4/5] cursor-pointer perspective-1000" data-idx="${index}">
+      <div class="w-full h-full transition-all duration-500 rounded-2xl shadow-md" style="transform-style:preserve-3d; transform:rotateY(${isFlipped?180:0}deg);">
+        <div class="absolute inset-0 rounded-2xl flex items-center justify-center text-4xl border-4 border-white" style="backface-visibility:hidden; background: linear-gradient(135deg, ${cfg.secondary_action_color}, #1d4ed8);">
+          <span class="text-white/90 drop-shadow-md">❓</span>
+        </div>
+        <div class="absolute inset-0 rounded-2xl border-4 flex items-center justify-center p-2" style="backface-visibility:hidden; transform:rotateY(180deg); background: ${cfg.surface_color}; border-color: ${isMatched ? '#4ade80' : cfg.primary_action_color};">
+          ${card.type === 'img' 
+            ? `<div class="w-full h-full rounded-xl overflow-hidden"><img src="${card.content}" class="w-full h-full object-cover" alt="${card.word}" loading="lazy" onerror="this.style.background='#e5e7eb';this.alt='Image unavailable';"></div>`
+            : `<span class="${fontSize} font-extrabold text-center uppercase break-words leading-tight" style="color: ${cfg.text_color};">${card.content}</span>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('[data-idx]').forEach(el => {
+    el.onclick = () => handleCardClick(parseInt(el.dataset.idx));
+  });
+}
+
+// Element SDK init
+const initSDK = () => {
+  if (!window.elementSdk) { setTimeout(initSDK, 50); return; }
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => { render(); },
+    mapToCapabilities: (config) => ({
+      recolorables: [
+        { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({background_color:v}); }},
+        { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({surface_color:v}); }},
+        { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({text_color:v}); }},
+        { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({primary_action_color:v}); }},
+        { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({secondary_action_color:v}); }}
+      ],
+      borderables: [],
+      fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({font_family:v}); }},
+      fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({font_size:v}); }}
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ['game_title', config.game_title || defaultConfig.game_title],
+      ['subtitle', config.subtitle || defaultConfig.subtitle]
+    ])
+  });
+  render();
+};
+initSDK();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a04f218a58bb81f8',t:'MTc4MDMyNjQ3OA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
